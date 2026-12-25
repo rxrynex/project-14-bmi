@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор ИМТ — индекс массы тела</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-glow bg-glow--a"></div>
+  <div class="bg-glow bg-glow--b"></div>
+
+  <main class="app">
+    <header class="head">
+      <h1>Калькулятор ИМТ</h1>
+      <p>Индекс массы тела и персональные рекомендации</p>
+    </header>
+
+    <div class="layout">
+      <!-- ФОРМА -->
+      <form id="bmi-form" class="card" novalidate autocomplete="off">
+        <div class="seg" role="radiogroup" aria-label="Система единиц">
+          <button type="button" class="seg-btn is-active" data-unit="metric" role="radio" aria-checked="true">Метрическая</button>
+          <button type="button" class="seg-btn" data-unit="imperial" role="radio" aria-checked="false">Имперская</button>
+          <span class="seg-indicator" aria-hidden="true"></span>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="age">Возраст</label>
+            <div class="input-wrap">
+              <input id="age" type="text" inputmode="numeric" placeholder="30" aria-describedby="err-age">
+              <span class="unit">лет</span>
+            </div>
+            <small class="err" id="err-age" role="alert"></small>
+          </div>
+          <div class="field">
+            <label for="sex">Пол</label>
+            <select id="sex">
+              <option value="">Не указывать</option>
+              <option value="f">Женский</option>
+              <option value="m">Мужской</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Метрическая -->
+        <div id="group-metric">
+          <div class="field-row">
+            <div class="field">
+              <label for="h-cm">Рост</label>
+              <div class="input-wrap">
+                <input id="h-cm" type="text" inputmode="decimal" placeholder="175" aria-describedby="err-h-cm">
+                <span class="unit">см</span>
+              </div>
+              <small class="err" id="err-h-cm" role="alert"></small>
+            </div>
+            <div class="field">
+              <label for="w-kg">Вес</label>
+              <div class="input-wrap">
+                <input id="w-kg" type="text" inputmode="decimal" placeholder="70" aria-describedby="err-w-kg">
+                <span class="unit">кг</span>
+              </div>
+              <small class="err" id="err-w-kg" role="alert"></small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Имперская -->
+        <div id="group-imperial" hidden>
+          <div class="field-row">
+            <div class="field">
+              <label for="h-ft">Рост</label>
+              <div class="split">
+                <div class="input-wrap">
+                  <input id="h-ft" type="text" inputmode="numeric" placeholder="5" aria-describedby="err-h-ft">
+                  <span class="unit">фт</span>
+                </div>
+                <div class="input-wrap">
+                  <input id="h-in" type="text" inputmode="decimal" placeholder="9" aria-label="Дюймы" aria-describedby="err-h-ft">
+                  <span class="unit">дюйм</span>
+                </div>
+              </div>
+              <small class="err" id="err-h-ft" role="alert"></small>
+            </div>
+            <div class="field">
+              <label for="w-lb">Вес</label>
+              <div class="input-wrap">
+                <input id="w-lb" type="text" inputmode="decimal" placeholder="154" aria-describedby="err-w-lb">
+                <span class="unit">фунт</span>
+              </div>
+              <small class="err" id="err-w-lb" role="alert"></small>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="activity">Физическая активность</label>
+          <select id="activity">
+            <option value="low">Низкая — сидячая работа, мало движения</option>
+            <option value="mid" selected>Средняя — 1–3 тренировки в неделю</option>
+            <option value="high">Высокая — 4 и более тренировок в неделю</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn--primary">Рассчитать</button>
+          <button type="reset" class="btn btn--ghost">Сбросить</button>
+        </div>
+      </form>
+
+      <!-- РЕЗУЛЬТАТ -->
+      <section id="result" class="card result is-empty" aria-live="polite">
+        <div class="result-top">
+          <div class="bmi-value" id="bmi-value">—</div>
+          <div class="bmi-meta">
+            <span class="bmi-label">Ваш ИМТ, кг/м²</span>
+            <span class="chip" id="bmi-chip">Введите данные и нажмите «Рассчитать»</span>
+          </div>
+        </div>
+
+        <div class="scale-wrap">
+          <div class="marker" id="marker" aria-hidden="true">
+            <span class="marker-bubble" id="marker-bubble">0</span>
+            <span class="marker-pin"></span>
+          </div>
+          <div class="scale" id="scale" role="img" aria-label="Цветная шкала категорий ИМТ"></div>
+          <div class="ticks" id="ticks" aria-hidden="true"></div>
+        </div>
+
+        <ul class="legend" id="legend"></ul>
+
+        <div class="details" id="details" hidden>
+          <p class="summary" id="summary"></p>
+          <p class="range" id="range"></p>
+          <h2>Рекомендации для вас</h2>
+          <ul class="tips" id="tips"></ul>
+        </div>
+      </section>
+    </div>
+
+    <p class="disclaimer">
+      ИМТ — ориентировочный показатель: он не учитывает мышечную массу, распределение жира, телосложение и состояние здоровья.
+      Для детей и подростков до 18 лет, беременных и кормящих женщин, а также спортсменов с большой мышечной массой результат может быть неточным.
+      Сайт не заменяет консультацию врача.
+    </p>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
